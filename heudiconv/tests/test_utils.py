@@ -310,6 +310,13 @@ def test_sanitize_path_valid(value: str) -> None:
         ("   leading-and-trailing--- ", "_leading-and-trailing---_"),
         ("!!!", "_"),
         (" ! ", "_"),
+        ("study`id`/scan", "study_id_/scan"),
+        ('study"name/scan', "study_name/scan"),
+        ("study'name/scan", "study_name/scan"),
+        ("study|name/scan", "study_name/scan"),
+        ("study\nname/scan", "study_name/scan"),
+        ("study\t\rname/scan", "study_name/scan"),
+        ("study(name)[12]{a,b}/scan", "study_name_12_a,b_/scan"),
     ],
 )
 def test_sanitize_path_invalid(
@@ -320,6 +327,6 @@ def test_sanitize_path_invalid(
     # should log about replacements only
     assert len(caplog.records) == 1
     msg = caplog.records[0].message
-    assert value in msg
+    assert repr(value) in msg
     assert target in msg
     assert "contained problematic character(s)" in msg

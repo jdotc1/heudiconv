@@ -158,7 +158,7 @@ def sanitize_path(path: str, descr: str = "path") -> str:
     spaces in the paths, or any special characters which could cause special treatment in
     the shell, e.g. characters like ; or & serving as command separators.
     """
-    clean_path = re.sub("[ #!$%^&:;*?]+", "_", path)
+    clean_path = re.sub(r"""[ #!$%^&:;*?`|<>()\[\]{}\\"'\t\r\n]+""", "_", path)
     if clean_path != path:
         lgr.warning(
             "%r %s contained problematic character(s), it " "was cleaned to be %r",
